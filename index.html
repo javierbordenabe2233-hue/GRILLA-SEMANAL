@@ -305,7 +305,7 @@ var HORARIOS={
   invierno:{M:'07:50 A 15:00',T:'14:50 A 22:00',MED:'10:50 A 18:00',v1:'07:50 A 10:30',v2:'10:20 A 13:00',sup:['07:50 A 15:00','14:50 A 22:00','07:50 A 10:30','10:20 A 13:00']},
   verano:{M:'05:50 A 14:00',T:'13:50 A 22:00',MED:'11:00 A 19:00',v1:'05:50 A 09:30',v2:'09:20 A 13:00',sup:['05:50 A 14:00','13:50 A 22:00','06:00 A 09:30','09:20 A 13:00']}};
 function horarioNatural(tipo){return tipo==='7V'?'verano':'invierno';}
-function horarioDe(w){return (w&&(w.horario==='verano'||w.horario==='invierno'))?w.horario:horarioNatural(w&&w.tipo);}
+function horarioDe(w){var x=w&&(w.horario||(w.ajustes&&w.ajustes._h));return (x==='verano'||x==='invierno')?x:horarioNatural(w&&w.tipo);}
 var TPL_H={};
 function tplDe(w){
   var t=TPL_BY[w.tipo]; if(!t) return t;
@@ -1257,7 +1257,8 @@ function saveForm(){
   if(!f.desde||!f.hasta){S.msg={kind:'err',text:'Completá las fechas desde y hasta.'};render();return;}
   if(f.hasta<f.desde){S.msg={kind:'err',text:'La fecha “hasta” es anterior a “desde”.'};render();return;}
   if(miss){S.msg={kind:'err',text:'Faltan '+miss+' nombre'+(miss>1?'s':'')+'. Completá todas las posiciones.'};render();return;}
-  var w={id:f.editId||('g'+Date.now().toString(36)),tipo:f.tipo,horario:horarioDe(f),desde:f.desde,hasta:f.hasta,insp:insp,sup:sup,ajustes:f.ajustes||{},cambios:f.cambios||[],guardado:new Date().toISOString()};
+  var hz=horarioDe(f), aj=JSON.parse(JSON.stringify(f.ajustes||{}));aj._h=hz;
+  var w={id:f.editId||('g'+Date.now().toString(36)),tipo:f.tipo,horario:hz,desde:f.desde,hasta:f.hasta,insp:insp,sup:sup,ajustes:aj,cambios:f.cambios||[],guardado:new Date().toISOString()};
   var next=datos({semanas:DATA.semanas.filter(function(x){return x.id!==w.id;}).concat([w]).sort(function(a,b){return b.desde.localeCompare(a.desde);})});
   S.weekId=w.id;S.flashPdf=true;S.pdfId=null;
   publish(next,'Grilla guardada: '+weekLabel(w)+'.');
