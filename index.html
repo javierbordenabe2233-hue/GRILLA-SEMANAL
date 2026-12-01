@@ -283,7 +283,7 @@ var TPL=[
         R('ENTRADA','MEDIO','11:00 A 19:00','05:50 A 09:30',[6,2,5,1,6,3,3]),
         R('ENTRADA','TARDE','13:50 A 22:00','09:20 A 13:00',[7,3,4,3,4,2,7])],
   ini:INI7,
-  sup:supRows('05:50 A 14:00','13:50 A 22:00','06:00 A 09:30','09:30 A 13:00'),
+  sup:supRows('05:50 A 14:00','13:50 A 22:00','06:00 A 09:30','09:20 A 13:00'),
   planilla:{insp:[],sup:[]}},
  {id:'8',nombre:'8 Inspectores',n:8,
   rows:[R('SALIDA','MAÑANA','07:50 A 15:00','07:50 A 10:30',[2,5,3,8,2,5,3]),
@@ -303,7 +303,7 @@ var TPL_BY={}; TPL.forEach(function(t){TPL_BY[t.id]=t;});
    Cada tipo conserva su rotación; solo cambian los horarios. El turno fijo no cambia. */
 var HORARIOS={
   invierno:{M:'07:50 A 15:00',T:'14:50 A 22:00',MED:'10:50 A 18:00',v1:'07:50 A 10:30',v2:'10:20 A 13:00',sup:['07:50 A 15:00','14:50 A 22:00','07:50 A 10:30','10:20 A 13:00']},
-  verano:{M:'05:50 A 14:00',T:'13:50 A 22:00',MED:'11:00 A 19:00',v1:'05:50 A 09:30',v2:'09:20 A 13:00',sup:['05:50 A 14:00','13:50 A 22:00','06:00 A 09:30','09:30 A 13:00']}};
+  verano:{M:'05:50 A 14:00',T:'13:50 A 22:00',MED:'11:00 A 19:00',v1:'05:50 A 09:30',v2:'09:20 A 13:00',sup:['05:50 A 14:00','13:50 A 22:00','06:00 A 09:30','09:20 A 13:00']}};
 function horarioNatural(tipo){return tipo==='7V'?'verano':'invierno';}
 function horarioDe(w){return (w&&(w.horario==='verano'||w.horario==='invierno'))?w.horario:horarioNatural(w&&w.tipo);}
 var TPL_H={};
