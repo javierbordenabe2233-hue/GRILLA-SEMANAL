@@ -11,7 +11,8 @@ en tu Google Drive, así que todo lo que se sube queda guardado y lo ve cualquie
   Botón **Planillas de entrada y salida**: elegís el viernes de cambio y arma la planilla
   (A4 horizontal: una hoja SALIDA y otra ENTRADA) con los nombres y legajos de las grillas mensuales.
   La lista de personal y legajos se edita desde ahí y se guarda en la planilla.
-- **Cargar**: nueva semana, editar, intercambios de los viernes. Acceso libre, sin clave.
+- **Cargar**: nueva semana (viernes a viernes, o viernes a sábado cuando hay feriado), editar,
+  intercambios de cualquier día, refuerzos y horarios especiales por día. Acceso libre, sin clave.
 
 ## Puesta en marcha (una sola vez)
 1. Abrí la planilla **GRILLAS** → **Extensiones → Apps Script**.

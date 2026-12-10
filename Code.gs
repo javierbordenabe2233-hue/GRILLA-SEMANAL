@@ -158,8 +158,12 @@ function validarSemanas_(s) {
       insp: w.insp.map(String), sup: w.sup.map(String),
       ajustes: (w.ajustes && typeof w.ajustes === 'object') ? w.ajustes : {},
       cambios: Array.isArray(w.cambios) ? w.cambios.filter(function (c) {
-        return c && (c.d === 0 || c.d === 7) && typeof c.x === 'string' && typeof c.y === 'string';
+        return c && typeof c.d === 'number' && c.d >= 0 && c.d <= 8 && typeof c.x === 'string' && typeof c.y === 'string';
       }).map(function (c) { return { d: c.d, x: c.x, y: c.y }; }) : [],
+      // Semanas de 9 días, refuerzos y horarios especiales por día
+      ref: Array.isArray(w.ref) ? w.ref.slice(0, 40) : undefined,
+      hdia: (w.hdia && typeof w.hdia === 'object') ? w.hdia : undefined,
+      rot: (w.rot && typeof w.rot === 'object') ? w.rot : undefined,
       guardado: String(w.guardado || '') };
   });
 }
