@@ -491,6 +491,7 @@ function cortoH(h){var m=String(h).match(/(\d{1,2}:\d{2})\D+(\d{1,2}:\d{2})/);re
 function pdfGrilla(jsPDF,w){
   var t=tplDe(w), hoja=HOJA[w.tipo]||{}, days=assignments(w), LN=carriles(w,days);
   var doc=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+  try{doc.setProperties({title:pdfNombre(w).replace(/\.pdf$/,''),subject:'Grilla Paso San Sebastián',keywords:datosPdf(w)});}catch(e){}
   var PW=doc.internal.pageSize.getWidth(), M=20;
   var N=days.length, NF=N-2, CN=7+NF, CO=CN+1;
   var L9=NF>6, PX=L9?[78,78,80,14,74,80,100]:[90,90,90,21,90,90,103]; for(var q=0;q<=NF;q++) PX.push(L9?84:90); PX.push(L9?118:93);
@@ -1030,6 +1031,37 @@ function descargarPlanillas(){
   cargarJsPdf().then(entregar,function(e){S.men.msg={kind:'err',text:e.message};render();});
 }
 
+
+/* ---------- Pasar una semana de una app a otra con el PDF de la grilla ----------
+   El PDF lleva guardados (en sus propiedades, no se ven ni se imprimen) los datos
+   completos de la semana; "Importar desde PDF" en Cargar los vuelve a cargar. */
+function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
+function b64dec(s){return decodeURIComponent(escape(atob(s)));}
+function datosPdf(w){
+  var o={};['tipo','desde','hasta','insp','sup','ajustes','cambios','ref','hdia','rot'].forEach(function(k){if(w[k]!=null)o[k]=w[k];});
+  o.horario=horarioDe(w);
+  return 'GRILLASS1:'+b64enc(JSON.stringify(o));
+}
+function importarPdf(file){
+  if(!file) return;
+  S.msg={kind:'ok',text:'Leyendo el PDF…'};render();
+  Promise.all([cargarPdfjs(),file.arrayBuffer()]).then(function(r){
+    return r[0].getDocument({data:new Uint8Array(r[1])}).promise;
+  }).then(function(pdf){return pdf.getMetadata();}).then(function(md){
+    var kw=String((md&&md.info&&md.info.Keywords)||''), m=kw.match(/GRILLASS1:([A-Za-z0-9+\/=]+)/);
+    if(!m) throw new Error('Este PDF no trae los datos de la grilla. Generalo de nuevo con el botón PDF de la app (los PDF anteriores a este cambio no sirven).');
+    var o=JSON.parse(b64dec(m[1]));
+    if(!o||!TPL_BY[o.tipo]||!/^\d{4}-\d{2}-\d{2}$/.test(o.desde||'')||!/^\d{4}-\d{2}-\d{2}$/.test(o.hasta||'')||!Array.isArray(o.insp)||!Array.isArray(o.sup))
+      throw new Error('El PDF tiene datos de grilla que esta app no reconoce.');
+    var ex=null;DATA.semanas.forEach(function(x){if(x.desde===o.desde&&x.hasta===o.hasta)ex=x;});
+    o.id=ex?ex.id:null;
+    o.ajustes=(o.ajustes&&typeof o.ajustes==='object')?o.ajustes:{};if(o.horario)o.ajustes._h=o.horario;
+    S.form=newForm(o);S.tab='cargar';
+    S.msg={kind:'ok',text:'Se cargó la grilla '+weekLabel(o)+' desde el PDF'+(ex?' (va a reemplazar la que ya estaba guardada con esas fechas)':'')+'. Revisala y tocá Guardar.'};
+    render();window.scrollTo({top:0});
+  }).catch(function(e){S.msg={kind:'err',text:(e&&e.message)||'No se pudo leer el PDF.'};render();});
+}
+
 /* ---------- vistas ---------- */
 function weekSelect(){
   var ws=sorted();
@@ -1181,6 +1213,7 @@ function viewCargar(){
    '<div id="form-warn"></div>'+
    '<div class="actions"><button class="btn primary" id="b-save"'+(S.saving?' disabled':'')+'>'+(S.saving?'Guardando…':(f.editId?'Guardar cambios':'Guardar grilla'))+'</button>'+
    '<button class="btn" id="b-fill">Completar con los nombres de la planilla</button>'+
+   '<button class="btn" type="button" id="b-imp">Importar desde PDF</button><input type="file" id="imp-file" accept="application/pdf,.pdf" hidden>'+
    (f.editId?'<button class="btn" id="b-cancel">Cancelar edición</button>':'<button class="btn" id="b-clear">Vaciar nombres</button>')+'</div></div>'+
    '<div class="panel"><h3 class="sec" style="margin:0">Vista previa</h3>'+
    '<p class="note">Para cambiar a alguien de lugar cualquier día, elegí el día, las dos personas y tocá <b>Intercambiar</b>: cada una pasa al sector y horario de la otra ese día. En la grilla aparece cada nombre directamente en su lugar nuevo.</p>'+
@@ -1406,6 +1439,7 @@ app.addEventListener('click',function(e){
   if(b.dataset.menDelOk){borrarMensual(b.dataset.menDelOk);return;}
   if(b.id==='b-pdf-x'){S.pdfId=null;render();return;}
   if(b.id==='b-save'){saveForm();return;}
+  if(b.id==='b-imp'){var fi=document.getElementById('imp-file');if(fi){fi.value='';fi.click();}return;}
   if(b.id==='b-fill'){var t=TPL_BY[S.form.tipo];S.form.insp=t.planilla.insp.map(clean);S.form.sup=t.planilla.sup.map(clean);render();return;}
   if(b.id==='b-clear'){S.form.insp=[];S.form.sup=[];S.form.ajustes={};S.form.cambios=[];render();return;}
   if(b.dataset.reset){var key=b.dataset.reset;delete S.form.ajustes[key];renderPreview();return;}
@@ -1489,6 +1523,7 @@ app.addEventListener('input',function(e){
 });
 app.addEventListener('change',function(e){
   var el=e.target;
+  if(el.id==='imp-file'){importarPdf(el.files&&el.files[0]);return;}
   if(el.id==='men-file'){elegirArchivo(el.files&&el.files[0]);return;}
   if(el.id==='pl-fecha'){S.pl.fecha=el.value;render();return;}
   if(el.dataset.plAdd){var pi=personal()[+el.value];if(pi){var ls=listasActuales()[el.dataset.plAdd];if(ls.length<17)ls.push({n:pi.n,l:pi.l});}render();return;}
